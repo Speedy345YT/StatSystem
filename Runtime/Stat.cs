@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace StatSystem
@@ -19,9 +20,17 @@ namespace StatSystem
         }
         public virtual T Value { get; }
         public T BaseValue;
-        public T CachedValue;
-        protected bool isDirty;
+        protected T CachedValue;
+        protected bool isDirty {
+            get {  return isDirty; }
+            set
+            {
+                isDirty = value;
+                if (isDirty) OnValueModified?.Invoke();
+            }
+        }
         public List<StatModifier<T>> modifiers = new();
+        public Action OnValueModified;
     }
     public abstract class StatModifierBase
     {
