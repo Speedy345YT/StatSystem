@@ -22,13 +22,14 @@ namespace StatSystem
         public T BaseValue;
         protected T CachedValue;
         protected bool isDirty {
-            get {  return isDirty; }
+            get {  return _isDirty; }
             set
             {
-                isDirty = value;
-                if (isDirty) OnValueModified?.Invoke();
+                _isDirty = value;
+                if (_isDirty) OnValueModified?.Invoke();
             }
         }
+        private bool _isDirty;
         public List<StatModifier<T>> modifiers = new();
         public Action OnValueModified;
     }
