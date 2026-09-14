@@ -20,7 +20,7 @@ namespace StatSystem
         }
         public virtual T Value { get; }
         public T BaseValue;
-        protected T CachedValue;
+        public T CachedValue;
         protected bool isDirty {
             get {  return _isDirty; }
             set
