@@ -3,22 +3,56 @@ using System.Collections.Generic;
 
 namespace StatSystem
 {
-    public interface Stat
+    public abstract class Stat<T>
     {
-        void RemoveModifier(StatModifierBase mod);
-    }
-    public abstract class Stat<T> : Stat
-    {
-        public abstract StatModifier<T> AddModifier(StatModifier<T> mod);
-        public abstract StatModifier<T> AddModifier(T value, StatModifierType type);
-        public abstract void RemoveModifier(StatModifier<T> mod);
-        public abstract void ClearModifier(StatModifier<T> mod);
-        public abstract void UpdateModifier(StatModifier<T> mod, T value);
-        public void RemoveModifier(StatModifierBase mod)
+        public virtual void AddModifier(string id, T value, StatModifierType type)
         {
-            RemoveModifier(mod as StatModifier<float>);
+            modifiers ??= new List<StatModifier<T>>(4);
+
+            if (modifiers.FindIndex(m => m.id == id) == -1)
+            {
+                modifiers.Add(new StatModifier<T>(id, value, type));
+                isDirty = true;
+            }
+            else
+            {
+                UpdateModifier(id, value);
+            }
         }
-        public virtual T Value { get; }
+        public virtual void RegisterAddend(string id, T value) => AddModifier(id, value, StatModifierType.Flat);
+        public virtual void RegisterMultiplier(string id, T value) => AddModifier(id, value, StatModifierType.MultiplicativeMultiplier);
+
+        public virtual void RemoveModifier(string id)
+        {
+            if (modifiers == null) return;
+            int index = modifiers.FindIndex(m => m.id == id);
+
+            if (index != -1)
+            {
+                modifiers.RemoveAt(index);
+                isDirty = true;
+            }
+        }
+        public virtual void UpdateModifier(string id, T value)
+        {
+            if (modifiers == null) return;
+
+            int index = modifiers.FindIndex(m => m.id == id);
+
+            if (index != -1)
+            {
+                var modifier = modifiers[index];
+
+                if (EqualityComparer<T>.Default.Equals(modifier.value, value))
+                    return;
+
+                modifier.value = value;
+                modifiers[index] = modifier;
+
+                isDirty = true;
+            }
+        }
+        public abstract T Value { get; }
         public T BaseValue;
         public T CachedValue;
         protected bool isDirty {
@@ -30,18 +64,19 @@ namespace StatSystem
             }
         }
         private bool _isDirty;
-        public List<StatModifier<T>> modifiers = new();
+        public List<StatModifier<T>> modifiers;
         public Action OnValueModified;
     }
-    public abstract class StatModifierBase
+    [Serializable]
+    public struct StatModifier<T>
     {
-        public StatModifierType type;
-    }
-    public class StatModifier<T> : StatModifierBase
-    {
+        public string id;
         public T value;
-        public StatModifier(T value, StatModifierType type)
+        public StatModifierType type;
+
+        public StatModifier(string id, T value, StatModifierType type)
         {
+            this.id = id;
             this.value = value;
             this.type = type;
         }
@@ -51,6 +86,5 @@ namespace StatSystem
         Flat, //+5
         AdditiveMultiplier, //+20%
         MultiplicativeMultiplier, //*2
-        Set //=2
     }
 }

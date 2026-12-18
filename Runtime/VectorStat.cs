@@ -12,66 +12,6 @@ namespace StatSystem
             isDirty = true;
         }
 
-        public override StatModifier<Vector3> AddModifier(StatModifier<Vector3> mod)
-        {
-            var existing = modifiers.Find(m => m == mod);
-
-            if (existing == null)
-            {
-                modifiers.Add(mod);
-            }
-
-            isDirty = true;
-            return mod;
-        }
-        public override StatModifier<Vector3> AddModifier(Vector3 value, StatModifierType type)
-        {
-            var mod = new StatModifier<Vector3>(value, type);
-            var existing = modifiers.Find(m => m == mod);
-
-            if (existing == null)
-            {
-                modifiers.Add(mod);
-            }
-
-            isDirty = true;
-            return mod;
-        }
-        public override void RemoveModifier(StatModifier<Vector3> mod)
-        {
-            var existing = modifiers.Find(m => m == mod);
-
-            if (existing != null)
-            {
-                modifiers.Remove(mod);
-
-                isDirty = true;
-
-            }
-        }
-        public override void ClearModifier(StatModifier<Vector3> mod)
-        {
-            var existing = modifiers.Find(m => m == mod);
-
-            if (existing != null)
-            {
-                modifiers.Remove(existing);
-
-                isDirty = true;
-
-            }
-        }
-        public override void UpdateModifier(StatModifier<Vector3> mod, Vector3 value)
-        {
-            var existing = modifiers.Find(m => m == mod);
-
-            if (existing != null)
-            {
-                existing.value = value;
-
-                isDirty = true;
-            }
-        }
         public override Vector3 Value
         {
             get
@@ -82,10 +22,8 @@ namespace StatSystem
                 Vector3 flatSum = Vector3.zero;
                 Vector3 additiveMultSum = Vector3.zero;
                 Vector3 multiplicativeMultProduct = Vector3.one;
-                Vector3 setValue = Vector3.zero;
-                bool hasSet = false;
 
-                if (modifiers.Count != 0)
+                if (modifiers != null && modifiers.Count != 0)
                 {
                     foreach (var mod in modifiers)
                     {
@@ -102,26 +40,14 @@ namespace StatSystem
                             case StatModifierType.MultiplicativeMultiplier:
                                 multiplicativeMultProduct = Vector3.Scale(multiplicativeMultProduct, mod.value);
                                 break;
-                            case StatModifierType.Set:
-                                if (!hasSet)
-                                {
-                                    setValue = BaseValue;
-                                    hasSet = true;
-                                }
-
-                                if (mod.value.x != BaseValue.x) setValue.x = mod.value.x;
-                                if (mod.value.y != BaseValue.y) setValue.y = mod.value.y;
-                                if (mod.value.z != BaseValue.z) setValue.z = mod.value.z;
-                                break;
                         }
                     }
                 }
 
-                Vector3 baseToUse = hasSet ? setValue : BaseValue;
-
-                CachedValue = Vector3.Scale(baseToUse + flatSum, (Vector3.one + additiveMultSum));
-
-                CachedValue = Vector3.Scale(CachedValue, multiplicativeMultProduct);
+                CachedValue = 
+                    Vector3.Scale(
+                    Vector3.Scale(BaseValue + flatSum, (Vector3.one + additiveMultSum)), 
+                    multiplicativeMultProduct);
                 isDirty = false;
 
                 return CachedValue;
