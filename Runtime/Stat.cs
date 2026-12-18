@@ -3,25 +3,24 @@ using System.Collections.Generic;
 
 namespace StatSystem
 {
-    public class Stat { }
-    public abstract class Stat<T> : Stat
+    public abstract class Stat<T>
     {
-        public virtual void AddModifier(string id, T value, StatModifierType type)
+        public virtual StatModifier<T> AddModifier(string id, T value, StatModifierType type)
         {
             modifiers ??= new List<StatModifier<T>>(4);
 
             if (modifiers.FindIndex(m => m.id == id) == -1)
             {
-                modifiers.Add(new StatModifier<T>(id, value, type));
+                var mod = new StatModifier<T>(id, value, type);
+                modifiers.Add(mod);
                 isDirty = true;
+                return mod;
             }
-            else
-            {
-                UpdateModifier(id, value);
-            }
+            return UpdateModifier(id, value);
         }
-        public virtual void RegisterAddend(string id, T value) => AddModifier(id, value, StatModifierType.Flat);
-        public virtual void RegisterMultiplier(string id, T value) => AddModifier(id, value, StatModifierType.MultiplicativeMultiplier);
+        public virtual StatModifier<T> RegisterAddend(string id, T value) => AddModifier(id, value, StatModifierType.Flat);
+        public virtual StatModifier<T> RegisterAdditiveMultiplier(string id, T value) => AddModifier(id, value, StatModifierType.AdditiveMultiplier);
+        public virtual StatModifier<T> RegisterMultiplier(string id, T value) => AddModifier(id, value, StatModifierType.MultiplicativeMultiplier);
 
         public virtual void RemoveModifier(string id)
         {
@@ -34,9 +33,9 @@ namespace StatSystem
                 isDirty = true;
             }
         }
-        public virtual void UpdateModifier(string id, T value)
+        public virtual StatModifier<T> UpdateModifier(string id, T value)
         {
-            if (modifiers == null) return;
+            if (modifiers == null) return default;
 
             int index = modifiers.FindIndex(m => m.id == id);
 
@@ -45,13 +44,15 @@ namespace StatSystem
                 var modifier = modifiers[index];
 
                 if (EqualityComparer<T>.Default.Equals(modifier.value, value))
-                    return;
+                    return modifier;
 
                 modifier.value = value;
                 modifiers[index] = modifier;
 
                 isDirty = true;
             }
+
+            return modifiers[index];
         }
         public abstract T Value { get; }
         public T BaseValue;
