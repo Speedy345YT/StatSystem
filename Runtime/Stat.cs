@@ -3,7 +3,8 @@ using System.Collections.Generic;
 
 namespace StatSystem
 {
-    public abstract class Stat<T>
+    public class Stat { }
+    public abstract class Stat<T> : Stat
     {
         public virtual void AddModifier(string id, T value, StatModifierType type)
         {
