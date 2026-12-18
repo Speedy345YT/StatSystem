@@ -68,6 +68,7 @@ namespace StatSystem
         private bool _isDirty;
         public List<StatModifier<T>> modifiers;
         public Action OnValueModified;
+        public static implicit operator T(Stat<T> var) => var.Value;
     }
     [Serializable]
     public struct StatModifier<T>
