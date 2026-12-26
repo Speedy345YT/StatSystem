@@ -6,10 +6,14 @@ namespace StatSystem
     [Serializable]
     public class VectorStat : Stat<Vector3>
     {
-        public VectorStat(Vector3 baseValue)
+        Vector3? minValue;
+        Vector3? maxValue;
+        public VectorStat(Vector3 baseValue, Vector3? minValue, Vector3? maxValue)
         {
             BaseValue = baseValue;
             isDirty = true;
+            this.minValue = minValue;
+            this.maxValue = maxValue;
         }
 
         public override Vector3 Value
@@ -44,10 +48,8 @@ namespace StatSystem
                     }
                 }
 
-                CachedValue = 
-                    Vector3.Scale(
-                    Vector3.Scale(BaseValue + flatSum, (Vector3.one + additiveMultSum)), 
-                    multiplicativeMultProduct);
+                Vector3 additiveValue = Vector3.Scale(BaseValue + flatSum, Vector3.one + additiveMultSum);
+                CachedValue = Vector3.Scale(additiveValue, multiplicativeMultProduct);
                 isDirty = false;
 
                 return CachedValue;

@@ -5,22 +5,22 @@ namespace StatSystem
 {
     public abstract class Stat<T>
     {
-        public virtual StatModifier<T> AddModifier(string id, T value, StatModifierType type)
+        public virtual void AddModifier(string id, T value, StatModifierType type)
         {
-            modifiers ??= new List<StatModifier<T>>(4);
+            modifiers ??= new List<StatModifier<T>>();
 
             if (modifiers.FindIndex(m => m.id == id) == -1)
             {
                 var mod = new StatModifier<T>(id, value, type);
                 modifiers.Add(mod);
                 isDirty = true;
-                return mod;
+                return;
             }
-            return UpdateModifier(id, value);
+            return;
         }
-        public virtual StatModifier<T> RegisterAddend(string id, T value) => AddModifier(id, value, StatModifierType.Flat);
-        public virtual StatModifier<T> RegisterAdditiveMultiplier(string id, T value) => AddModifier(id, value, StatModifierType.AdditiveMultiplier);
-        public virtual StatModifier<T> RegisterMultiplier(string id, T value) => AddModifier(id, value, StatModifierType.MultiplicativeMultiplier);
+        public virtual void RegisterAddend(string id, T value) => AddModifier(id, value, StatModifierType.Flat);
+        public virtual void RegisterAdditiveMultiplier(string id, T value) => AddModifier(id, value, StatModifierType.AdditiveMultiplier);
+        public virtual void RegisterMultiplier(string id, T value) => AddModifier(id, value, StatModifierType.MultiplicativeMultiplier);
 
         public virtual void RemoveModifier(string id)
         {
@@ -33,26 +33,24 @@ namespace StatSystem
                 isDirty = true;
             }
         }
-        public virtual StatModifier<T> UpdateModifier(string id, T value)
+        public virtual void UpdateModifier(string id, T value, StatModifierType? type = null)
         {
-            if (modifiers == null) return default;
+            if (modifiers == null) return;
 
             int index = modifiers.FindIndex(m => m.id == id);
+            if (index == -1) return;
 
-            if (index != -1)
-            {
-                var modifier = modifiers[index];
+            var modifier = modifiers[index];
 
-                if (EqualityComparer<T>.Default.Equals(modifier.value, value))
-                    return modifier;
+            if (EqualityComparer<T>.Default.Equals(modifier.value, value))
+                return;
 
-                modifier.value = value;
-                modifiers[index] = modifier;
+            if (type != null) modifier.type = type.Value;
+            modifier.value = value;
+            modifiers[index] = modifier;
 
-                isDirty = true;
-            }
-
-            return modifiers[index];
+            isDirty = true;
+            return;
         }
         public abstract T Value { get; }
         public T BaseValue;
